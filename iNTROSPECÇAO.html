@@ -1,0 +1,974 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="color-scheme" content="dark" />
+  <title>Introspecção, Um Questionario.</title>
+
+  <style>
+    :root{
+      --bg: #000;
+      --panel: rgba(18,18,20,.78);
+      --text: #EDEDED;
+      --muted: rgba(255,255,255,.65);
+      --border: rgba(255,255,255,.12);
+      --accent: #8BD3FF;
+
+      /* ✅ WALLPAPER: edita aqui (ou deixa vazio para ficar só preto) */
+      --wallpaper-url: url("background.jpg"); /* ex.: url("wallpaper.jpg") */
+    }
+
+    *{ box-sizing: border-box; }
+    html, body{ height: 100%; }
+    body{
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color: var(--text);
+      background:
+        linear-gradient(rgba(0,0,0,.88), rgba(0,0,0,.94)),
+        var(--wallpaper-url),
+        var(--bg);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .topbar{
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      border-bottom: 1px solid var(--border);
+      background: rgba(0,0,0,.72);
+      backdrop-filter: blur(10px);
+    }
+    .topbar-inner{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 260px;
+    }
+    .logo{
+      width: 48px; height: 48px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.06);
+    }
+    .logo svg{ width: 22px; height: 22px; display: block; }
+
+    .brand h1{
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: .2px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    .brand p{
+      margin: 2px 0 0;
+      font-size: 16px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+
+    .controls{
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn{
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 9px 11px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .2px;
+      transition: background .15s ease, border-color .15s ease, transform .05s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn:hover{ background: rgba(255,255,255,.09); }
+    .btn:active{ transform: translateY(1px); }
+    .btn.active{
+      border-color: rgba(139,211,255,.55);
+      background: rgba(139,211,255,.12);
+    }
+    .btn.ghost{ background: transparent; }
+
+    .langGroup{
+      display: inline-flex;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      background: rgba(255,255,255,.04);
+    }
+    .langBtn{
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+      padding: 8px 10px;
+      font-size: 12px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .langBtn:hover{ background: rgba(255,255,255,.06); }
+    .langBtn[aria-pressed="true"]{ background: rgba(139,211,255,.12); }
+    .flag{
+      width: 18px; height: 18px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.25);
+      font-size: 13px;
+    }
+
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    .meta{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 10px 0 14px;
+    }
+    .meta .left{
+      display: grid;
+      gap: 4px;
+    }
+    .meta h2{
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: .2px;
+    }
+    .meta p{
+      margin: 0;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.4;
+      max-width: 82ch;
+    }
+    .pill{
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 12px;
+      white-space: nowrap;
+    }
+
+    .panel{
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      backdrop-filter: blur(8px);
+    }
+
+    .grid{
+      display: grid;
+      gap: 12px;
+      grid-template-columns: 1fr;
+    }
+    @media(min-width: 900px){
+      .grid{ grid-template-columns: 1fr 1fr; }
+      .full{ grid-column: 1 / -1; }
+    }
+
+    .section{
+      background: rgba(0,0,0,.18);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .section h3{
+      margin: 0 0 8px;
+      font-size: 20px;
+      letter-spacing: .2px;
+    }
+    .section .desc{
+      margin: 0 0 10px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .q{
+      display: grid;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    label{
+      font-size: 14px;
+      color: rgba(255,255,255,.88);
+      line-height: 1.35;
+    }
+
+    textarea, input[type="text"], input[type="number"]{
+      width: 100%;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,.35);
+      color: var(--text);
+      padding: 10px 11px;
+      outline: none;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    textarea{ min-height: 84px; resize: vertical; }
+    input[type="number"]{ max-width: 160px; }
+
+    .hintline{
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 16px;
+      line-height: 1.45;
+    }
+    .errorBox{
+      margin: 10px 0 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(255,107,107,.35);
+      background: rgba(255,107,107,.10);
+      color: rgba(255,255,255,.9);
+      font-size: 16px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="logo" aria-label="Ícone">
+          <!-- Ícone branco (minimal: cabeça + linhas de reflexão) -->
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 3.5c-4.1 0-7.4 3.2-7.4 7.2 0 2.3 1.1 4.3 2.7 5.7.7.6 1.1 1.4 1.2 2.3l.1 1.3c.1.9.8 1.6 1.7 1.6h3.3c.9 0 1.6-.7 1.7-1.6l.1-1.3c.1-.9.5-1.7 1.2-2.3 1.6-1.4 2.7-3.4 2.7-5.7 0-4-3.3-7.2-7.4-7.2Z"
+                  stroke="white" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M9.2 20.2h5.6" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M16.8 6.8h3.2M17.6 9.6h2.4" stroke="white" stroke-width="1.6" stroke-linecap="round" opacity=".9"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="appTitle">Introspecção, Um Questionario.</h1>
+          <p id="appSubtitle">🔸️Short 🔷️Long </p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <button class="btn" id="btnShort" type="button"> 🔸️</button>
+        <button class="btn" id="btnLong" type="button"> 🔷️ </button>
+
+        <button class="btn ghost" id="btnExport" type="button">🗃</button>
+        <button class="btn ghost" id="btnClear" type="button">🗄</button>
+        
+          <button class="langBtn" type="button" data-lang="pt" aria-pressed="true" title="Português (Portugal) — AO 1945">
+            <span class="flag" aria-hidden="true">🇵🇹</span><span></span>
+          </button>
+          <button class="langBtn" type="button" data-lang="es" aria-pressed="false" title="Español">
+            <span class="flag" aria-hidden="true">🇪🇸</span><span></span>
+          </button>
+          <button class="langBtn" type="button" data-lang="en" aria-pressed="false" title="English">
+            <span class="flag" aria-hidden="true">🇬🇧</span><span></span>
+          </button>
+        
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <div class="meta">
+      <div class="left">
+        <h2 id="pageTitle">Questionário — Short</h2>
+        <p id="pageDesc">Responde em frases curtas. Se travares, escreve “não sei” e segue.</p>
+      </div>
+      <div class="pill" id="saveState">Guardar: —</div>
+    </div>
+
+    <div class="panel">
+      <div id="quizGrid" class="grid" aria-live="polite"></div>
+      <div class="errorBox" id="errorBox"></div>
+      <div class="hintline" id="footerNote">
+        Nota: isto não substitui apoio profissional.
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ===========================
+   Questionários por idioma
+   =========================== */
+const SECTIONS = {
+  pt: {
+    short: [
+      {
+        title: "Versão ultra-rápida",
+        desc: "Preenche só o essencial para destrancar a cabeça.",
+        qs: [
+          { id: "s_title", label: "Título (ex.: “Discussão no trabalho”, “Notícia X”)", type: "text" },
+          { id: "s_trigger", label: "Gatilho: o que aconteceu (factos curtos)", type: "textarea" },
+          { id: "s_story", label: "História automática (a conclusão que a mente contou)", type: "textarea" },
+          { id: "s_emotion", label: "Emoção principal (0–10)", type: "number", min: 0, max: 10, step: 1 },
+          { id: "s_need", label: "Necessidade por baixo disso", type: "textarea" },
+          { id: "s_boundary", label: "Limite (externo ou interno) que eu preciso aqui", type: "textarea" },
+          { id: "s_next", label: "Próximo passo (5–15 min), concreto e datado", type: "textarea" }
+        ]
+      },
+      {
+        title: "Micro-prova de humanidade",
+        desc: "Para responder à pergunta “onde estão os meninos e as meninas?” sem negar o resto.",
+        qs: [
+          { id: "s_micro", label: "Qual é a micro-prova de humanidade que consigo ver/gerar hoje?", type: "textarea" }
+        ]
+      }
+    ],
+    long: [
+      {
+        title: "1) O que aconteceu (factos, sem interpretação)",
+        desc: "Aterrar na realidade observável.",
+        qs: [
+          { id: "l_facts", label: "O que vi/ouvi exactamente? Onde foi? Quando foi?", type: "textarea" },
+          { id: "l_who", label: "Quem esteve envolvido (sem adjectivos)?", type: "textarea" },
+          { id: "l_said_done", label: "O que foi dito/feito (palavras/acções)?", type: "textarea" },
+          { id: "l_certain_assume", label: "O que é certeza e o que é suposição?", type: "textarea" }
+        ]
+      },
+      {
+        title: "2) A história que a minha mente contou",
+        desc: "Separar facto de narrativa.",
+        qs: [
+          { id: "l_auto_conclusion", label: "Que conclusão automática fiz?", type: "textarea" },
+          { id: "l_label", label: "Que rótulo apareceu (ex.: “as pessoas são más”, “ninguém presta”)?", type: "textarea" },
+          { id: "l_proves", label: "O que isto “prova” sobre o mundo, segundo a minha mente?", type: "textarea" },
+          { id: "l_headline", label: "Se isto fosse um título de jornal, qual seria?", type: "text" },
+          { id: "l_worst", label: "Qual é o pior cenário que a minha cabeça começou a construir?", type: "textarea" }
+        ]
+      },
+      {
+        title: "3) Emoções (o que estou a sentir mesmo)",
+        desc: "Dar nome ao motor interno.",
+        qs: [
+          { id: "l_emotions", label: "O que estou a sentir (raiva, medo, tristeza, desilusão, impotência, cansaço…)?", type: "textarea" },
+          { id: "l_body", label: "Onde sinto isso no corpo (peito, estômago, garganta…)?", type: "textarea" },
+          { id: "l_intensity", label: "Intensidade (0–10)", type: "number", min: 0, max: 10, step: 1 },
+          { id: "l_driver", label: "Qual emoção está a comandar as outras?", type: "text" }
+        ]
+      },
+      {
+        title: "4) Necessidades por baixo das emoções",
+        desc: "Descobrir o que me fazia falta naquele momento.",
+        qs: [
+          { id: "l_need_safe", label: "O que eu precisava para me sentir seguro(a)?", type: "textarea" },
+          { id: "l_need_respect", label: "O que eu precisava para me sentir respeitado(a)?", type: "textarea" },
+          { id: "l_need_connection", label: "O que eu precisava para me sentir ligado(a) aos outros?", type: "textarea" },
+          { id: "l_need_hope", label: "O que eu precisava para recuperar esperança/leveza?", type: "textarea" },
+          { id: "l_need_hungry", label: "Qual necessidade está mais “faminta” hoje?", type: "text" }
+        ]
+      },
+      {
+        title: "5) Limites (o que é aceitável e o que não é)",
+        desc: "Transformar desconforto em acção clara.",
+        qs: [
+          { id: "l_unacceptable", label: "O que, para mim, é inaceitável aqui?", type: "textarea" },
+          { id: "l_slid", label: "Onde eu deixei passar algo que não devia?", type: "textarea" },
+          { id: "l_boundary_wanted", label: "Que limite eu queria ter posto (externo ou interno)?", type: "textarea" },
+          { id: "l_boundary_sustainable", label: "Que limite eu consigo aplicar sem me destruir?", type: "textarea" }
+        ]
+      },
+      {
+        title: "6) Evidência & alternativas (sem positividade tóxica)",
+        desc: "Reduzir distorções, não fingir que está tudo bem.",
+        qs: [
+          { id: "l_evidence_for", label: "Que evidência apoia a minha conclusão?", type: "textarea" },
+          { id: "l_evidence_against", label: "Que evidência a contradiz (mesmo pequena)?", type: "textarea" },
+          { id: "l_alternative", label: "Há uma explicação alternativa menos total do que “é tudo maligno”?", type: "textarea" },
+          { id: "l_friend", label: "O que eu diria a um amigo que estivesse a sentir isto?", type: "textarea" }
+        ]
+      },
+      {
+        title: "7) Responsabilidade & controlo (círculo de acção)",
+        desc: "Sair da paralisia.",
+        qs: [
+          { id: "l_outside", label: "O que está fora do meu controlo aqui?", type: "textarea" },
+          { id: "l_inside_today", label: "O que está no meu controlo hoje (mesmo mínimo)?", type: "textarea" },
+          { id: "l_influence_week", label: "O que eu posso influenciar esta semana?", type: "textarea" },
+          { id: "l_accept", label: "O que eu preciso aceitar (sem aprovar)?", type: "textarea" }
+        ]
+      },
+      {
+        title: "8) O próximo passo (pequeno, concreto, datado)",
+        desc: "Fechar com movimento.",
+        qs: [
+          { id: "l_next_step", label: "Qual é o próximo passo de 5–15 minutos?", type: "textarea" },
+          { id: "l_when", label: "Quando vou fazê-lo?", type: "text" },
+          { id: "l_success_sign", label: "Qual é um sinal de que resultou (ex.: 7 → 5)?", type: "textarea" },
+          { id: "l_plan_b", label: "Se eu escorregar, qual é o plano B (mais simples)?", type: "textarea" }
+        ]
+      },
+      {
+        title: "9) “Onde estão os meninos e as meninas?”",
+        desc: "Reencontrar inocência/vida sem negar o resto.",
+        qs: [
+          { id: "l_care", label: "Onde ainda existe cuidado genuíno à minha volta (mesmo discreto)?", type: "textarea" },
+          { id: "l_goodness", label: "Que tipo de bondade eu respeito (coragem, gentileza, honestidade, humor…)?", type: "textarea" },
+          { id: "l_place", label: "Que lugar/rotina traz a minha versão mais leve?", type: "textarea" },
+          { id: "l_micro_proof", label: "O que eu posso fazer hoje que seja uma micro-prova de humanidade?", type: "textarea" }
+        ]
+      }
+    ]
+  },
+
+  es: {
+    short: [
+      {
+        title: "Versión ultra-rápida",
+        desc: "Rellena lo esencial para desbloquear la mente.",
+        qs: [
+          { id: "s_title", label: "Título (ej.: “Discusión en el trabajo”, “Noticia X”)", type: "text" },
+          { id: "s_trigger", label: "Disparador: qué pasó (hechos breves)", type: "textarea" },
+          { id: "s_story", label: "Historia automática (la conclusión que contó la mente)", type: "textarea" },
+          { id: "s_emotion", label: "Emoción principal (0–10)", type: "number", min: 0, max: 10, step: 1 },
+          { id: "s_need", label: "Necesidad por debajo", type: "textarea" },
+          { id: "s_boundary", label: "Límite (externo o interno) que necesito aquí", type: "textarea" },
+          { id: "s_next", label: "Siguiente paso (5–15 min), concreto y con fecha", type: "textarea" }
+        ]
+      },
+      {
+        title: "Micro-prueba de humanidad",
+        desc: "Para responder “¿dónde están los niños y las niñas?” sin negar lo demás.",
+        qs: [
+          { id: "s_micro", label: "¿Qué micro-prueba de humanidad puedo ver/crear hoy?", type: "textarea" }
+        ]
+      }
+    ],
+    long: [
+      {
+        title: "1) Qué pasó (hechos, sin interpretación)",
+        desc: "Aterrizar en lo observable.",
+        qs: [
+          { id: "l_facts", label: "¿Qué vi/escuché exactamente? ¿Dónde? ¿Cuándo?", type: "textarea" },
+          { id: "l_who", label: "¿Quién estuvo involucrado (sin adjetivos)?", type: "textarea" },
+          { id: "l_said_done", label: "¿Qué se dijo/hizo (palabras/acciones)?", type: "textarea" },
+          { id: "l_certain_assume", label: "¿Qué es certeza y qué es suposición?", type: "textarea" }
+        ]
+      },
+      {
+        title: "2) La historia que contó mi mente",
+        desc: "Separar hecho de narrativa.",
+        qs: [
+          { id: "l_auto_conclusion", label: "¿Qué conclusión automática saqué?", type: "textarea" },
+          { id: "l_label", label: "¿Qué etiqueta apareció (p. ej., “la gente es mala”)?", type: "textarea" },
+          { id: "l_proves", label: "¿Qué “prueba” esto sobre el mundo según mi mente?", type: "textarea" },
+          { id: "l_headline", label: "Si fuera un titular, ¿cuál sería?", type: "text" },
+          { id: "l_worst", label: "¿Cuál fue el peor escenario que mi cabeza empezó a construir?", type: "textarea" }
+        ]
+      },
+      {
+        title: "3) Emociones (lo que siento de verdad)",
+        desc: "Poner nombre al motor interno.",
+        qs: [
+          { id: "l_emotions", label: "¿Qué estoy sintiendo (rabia, miedo, tristeza, decepción, impotencia…)?", type: "textarea" },
+          { id: "l_body", label: "¿Dónde lo siento en el cuerpo?", type: "textarea" },
+          { id: "l_intensity", label: "Intensidad (0–10)", type: "number", min: 0, max: 10, step: 1 },
+          { id: "l_driver", label: "¿Qué emoción manda sobre las otras?", type: "text" }
+        ]
+      },
+      {
+        title: "4) Necesidades debajo de las emociones",
+        desc: "Descubrir lo que faltaba.",
+        qs: [
+          { id: "l_need_safe", label: "¿Qué necesitaba para sentirme seguro(a)?", type: "textarea" },
+          { id: "l_need_respect", label: "¿Qué necesitaba para sentirme respetado(a)?", type: "textarea" },
+          { id: "l_need_connection", label: "¿Qué necesitaba para sentir conexión con otros?", type: "textarea" },
+          { id: "l_need_hope", label: "¿Qué necesitaba para recuperar esperanza/ligereza?", type: "textarea" },
+          { id: "l_need_hungry", label: "¿Qué necesidad está más “hambrienta” hoy?", type: "text" }
+        ]
+      },
+      {
+        title: "5) Límites (qué es aceptable y qué no)",
+        desc: "Convertir malestar en acción clara.",
+        qs: [
+          { id: "l_unacceptable", label: "¿Qué es inaceptable para mí aquí?", type: "textarea" },
+          { id: "l_slid", label: "¿Dónde dejé pasar algo que no debía?", type: "textarea" },
+          { id: "l_boundary_wanted", label: "¿Qué límite quería poner (externo o interno)?", type: "textarea" },
+          { id: "l_boundary_sustainable", label: "¿Qué límite puedo aplicar sin destruirme?", type: "textarea" }
+        ]
+      },
+      {
+        title: "6) Evidencia y alternativas (sin positividad tóxica)",
+        desc: "Reducir distorsiones sin negar la realidad.",
+        qs: [
+          { id: "l_evidence_for", label: "¿Qué evidencia apoya mi conclusión?", type: "textarea" },
+          { id: "l_evidence_against", label: "¿Qué evidencia la contradice (aunque sea pequeña)?", type: "textarea" },
+          { id: "l_alternative", label: "¿Hay una explicación menos total que “todo es maligno”?", type: "textarea" },
+          { id: "l_friend", label: "¿Qué le diría a un amigo en esta situación?", type: "textarea" }
+        ]
+      },
+      {
+        title: "7) Responsabilidad y control (círculo de acción)",
+        desc: "Salir de la parálisis.",
+        qs: [
+          { id: "l_outside", label: "¿Qué está fuera de mi control aquí?", type: "textarea" },
+          { id: "l_inside_today", label: "¿Qué está bajo mi control hoy (aunque sea mínimo)?", type: "textarea" },
+          { id: "l_influence_week", label: "¿Qué puedo influir esta semana?", type: "textarea" },
+          { id: "l_accept", label: "¿Qué necesito aceptar (sin aprobar)?", type: "textarea" }
+        ]
+      },
+      {
+        title: "8) Siguiente paso (pequeño, concreto, con fecha)",
+        desc: "Cerrar con movimiento.",
+        qs: [
+          { id: "l_next_step", label: "¿Cuál es el siguiente paso de 5–15 minutos?", type: "textarea" },
+          { id: "l_when", label: "¿Cuándo lo haré?", type: "text" },
+          { id: "l_success_sign", label: "Señal de que funcionó (p. ej., 7 → 5)", type: "textarea" },
+          { id: "l_plan_b", label: "Si me caigo, ¿cuál es el plan B (más simple)?", type: "textarea" }
+        ]
+      },
+      {
+        title: "9) “¿Dónde están los niños y las niñas?”",
+        desc: "Reencontrar vida sin negar lo demás.",
+        qs: [
+          { id: "l_care", label: "¿Dónde hay cuidado genuino a mi alrededor (aunque sea discreto)?", type: "textarea" },
+          { id: "l_goodness", label: "¿Qué tipo de bondad respeto (coraje, amabilidad, honestidad, humor…)?", type: "textarea" },
+          { id: "l_place", label: "¿Qué lugar/rutina saca mi versión más ligera?", type: "textarea" },
+          { id: "l_micro_proof", label: "¿Qué puedo hacer hoy como micro-prueba de humanidad?", type: "textarea" }
+        ]
+      }
+    ]
+  },
+
+  en: {
+    short: [
+      {
+        title: "Ultra-quick version",
+        desc: "Fill only what matters to get unstuck.",
+        qs: [
+          { id: "s_title", label: "Title (e.g., “Work argument”, “News X”)", type: "text" },
+          { id: "s_trigger", label: "Trigger: what happened (brief facts)", type: "textarea" },
+          { id: "s_story", label: "Automatic story (the conclusion your mind told)", type: "textarea" },
+          { id: "s_emotion", label: "Main emotion (0–10)", type: "number", min: 0, max: 10, step: 1 },
+          { id: "s_need", label: "Underlying need", type: "textarea" },
+          { id: "s_boundary", label: "Boundary (external or internal) you need here", type: "textarea" },
+          { id: "s_next", label: "Next step (5–15 min), concrete and scheduled", type: "textarea" }
+        ]
+      },
+      {
+        title: "Micro-proof of humanity",
+        desc: "To answer “where are the boys and girls?” without denying the rest.",
+        qs: [
+          { id: "s_micro", label: "What micro-proof of humanity can you see/create today?", type: "textarea" }
+        ]
+      }
+    ],
+    long: [
+      {
+        title: "1) What happened (facts, no interpretation)",
+        desc: "Ground yourself in what’s observable.",
+        qs: [
+          { id: "l_facts", label: "What did you see/hear exactly? Where? When?", type: "textarea" },
+          { id: "l_who", label: "Who was involved (no adjectives)?", type: "textarea" },
+          { id: "l_said_done", label: "What was said/done (words/actions)?", type: "textarea" },
+          { id: "l_certain_assume", label: "What’s certain vs. what’s assumed?", type: "textarea" }
+        ]
+      },
+      {
+        title: "2) The story your mind told",
+        desc: "Separate fact from narrative.",
+        qs: [
+          { id: "l_auto_conclusion", label: "What automatic conclusion did you draw?", type: "textarea" },
+          { id: "l_label", label: "What label appeared (e.g., “people are bad”)?", type: "textarea" },
+          { id: "l_proves", label: "What does this “prove” about the world, according to your mind?", type: "textarea" },
+          { id: "l_headline", label: "If this were a headline, what would it be?", type: "text" },
+          { id: "l_worst", label: "What worst-case scenario did your brain start building?", type: "textarea" }
+        ]
+      },
+      {
+        title: "3) Emotions (what you actually feel)",
+        desc: "Name the inner engine.",
+        qs: [
+          { id: "l_emotions", label: "What are you feeling (anger, fear, sadness, disgust, disappointment…)?", type: "textarea" },
+          { id: "l_body", label: "Where do you feel it in your body?", type: "textarea" },
+          { id: "l_intensity", label: "Intensity (0–10)", type: "number", min: 0, max: 10, step: 1 },
+          { id: "l_driver", label: "Which emotion is driving the others?", type: "text" }
+        ]
+      },
+      {
+        title: "4) Needs underneath emotions",
+        desc: "Find what was missing.",
+        qs: [
+          { id: "l_need_safe", label: "What did you need to feel safe?", type: "textarea" },
+          { id: "l_need_respect", label: "What did you need to feel respected?", type: "textarea" },
+          { id: "l_need_connection", label: "What did you need to feel connected?", type: "textarea" },
+          { id: "l_need_hope", label: "What did you need to regain hope/lightness?", type: "textarea" },
+          { id: "l_need_hungry", label: "Which need is most “hungry” today?", type: "text" }
+        ]
+      },
+      {
+        title: "5) Boundaries (what’s acceptable vs. not)",
+        desc: "Turn discomfort into clear action.",
+        qs: [
+          { id: "l_unacceptable", label: "What is unacceptable to you here?", type: "textarea" },
+          { id: "l_slid", label: "Where did you let something slide that you shouldn’t have?", type: "textarea" },
+          { id: "l_boundary_wanted", label: "What boundary did you want to set (external or internal)?", type: "textarea" },
+          { id: "l_boundary_sustainable", label: "What boundary can you apply without wrecking yourself?", type: "textarea" }
+        ]
+      },
+      {
+        title: "6) Evidence & alternatives (no toxic positivity)",
+        desc: "Reduce distortions without denying reality.",
+        qs: [
+          { id: "l_evidence_for", label: "What evidence supports your conclusion?", type: "textarea" },
+          { id: "l_evidence_against", label: "What evidence contradicts it (even small)?", type: "textarea" },
+          { id: "l_alternative", label: "Is there a less-total explanation than “everything is evil”?", type: "textarea" },
+          { id: "l_friend", label: "What would you say to a friend feeling this?", type: "textarea" }
+        ]
+      },
+      {
+        title: "7) Responsibility & control (circle of action)",
+        desc: "Get out of paralysis.",
+        qs: [
+          { id: "l_outside", label: "What’s outside your control here?", type: "textarea" },
+          { id: "l_inside_today", label: "What’s in your control today (even tiny)?", type: "textarea" },
+          { id: "l_influence_week", label: "What can you influence this week?", type: "textarea" },
+          { id: "l_accept", label: "What do you need to accept (without approving)?", type: "textarea" }
+        ]
+      },
+      {
+        title: "8) Next step (small, concrete, scheduled)",
+        desc: "Close with motion.",
+        qs: [
+          { id: "l_next_step", label: "What’s your next 5–15 minute step?", type: "textarea" },
+          { id: "l_when", label: "When will you do it?", type: "text" },
+          { id: "l_success_sign", label: "What’s a sign it worked (e.g., 7 → 5)?", type: "textarea" },
+          { id: "l_plan_b", label: "If you slip, what’s Plan B (simpler)?", type: "textarea" }
+        ]
+      },
+      {
+        title: "9) “Where are the boys and girls?”",
+        desc: "Find life/lightness without denying the rest.",
+        qs: [
+          { id: "l_care", label: "Where is genuine care around you (even subtle)?", type: "textarea" },
+          { id: "l_goodness", label: "What kind of goodness do you respect (courage, kindness, honesty, humor…)?", type: "textarea" },
+          { id: "l_place", label: "What place/routine brings out your lighter self?", type: "textarea" },
+          { id: "l_micro_proof", label: "What can you do today as a micro-proof of humanity?", type: "textarea" }
+        ]
+      }
+    ]
+  }
+};
+
+/* ===========================
+   UI strings por idioma
+   =========================== */
+const UI = {
+  pt: {
+    appTitle: "Introspecção, Um Questionario.",
+    appSubtitle: "🔸️ Short  🔷️ Long ",
+    pageTitleShort: "Questionário — Short",
+    pageTitleLong: "Questionário — Long",
+    pageDesc: "Responde em frases curtas. Se travares, escreve “não sei” e segue.",
+    savePrefix: "Guardar:",
+    saveOk: "Guardado localmente",
+    saveErr: "Falha ao guardar (localStorage)",
+    exportTxt: "🗃",
+    clear: "🗑",
+    confirmClear: "Tens a certeza que queres limpar todas as respostas deste modo?",
+    footer: "Nota: isto não substitui apoio profissional. Se estiveres em risco imediato, liga 112.",
+    exportedName: (mode) => `introspeccao_questionario_${mode}_respostas.txt`
+  },
+  es: {
+    appTitle: "Introspección, Un Cuestionario.",
+    appSubtitle: "🔸️ Short  🔷️ Long ",
+    pageTitleShort: "Cuestionario — Short",
+    pageTitleLong: "Cuestionario — Long",
+    pageDesc: "Responde con frases cortas. Si te bloqueas, escribe “no sé” y sigue.",
+    savePrefix: "Guardado:",
+    saveOk: "Guardado localmente",
+    saveErr: "Error al guardar (localStorage)",
+    exportTxt: "🗃",
+    clear: "🗑",
+    confirmClear: "¿Seguro que quieres borrar todas las respuestas de este modo?",
+    footer: "Nota: esto no sustituye ayuda profesional.",
+    exportedName: (mode) => `introspeccion_cuestionario_${mode}_respuestas.txt`
+  },
+  en: {
+    appTitle: "Introspection, A Questionnaire.",
+    appSubtitle: "🔸️ Short  🔷️ Long ",
+    pageTitleShort: "Questionnaire — Short",
+    pageTitleLong: "Questionnaire — Long",
+    pageDesc: "Answer in short sentences. If you get stuck, write “I don’t know” and continue.",
+    savePrefix: "Saved:",
+    saveOk: "Saved locally",
+    saveErr: "Save failed (localStorage)",
+    exportTxt: "🗃",
+    clear: "🗑",
+    confirmClear: "Are you sure you want to clear all answers for this mode?",
+    footer: "Note: this doesn’t replace professional support. If you’re in immediate danger, call emergency services.",
+    exportedName: (mode) => `introspection_questionnaire_${mode}_answers.txt`
+  }
+};
+
+/* ===========================
+   Estado / helpers
+   =========================== */
+let currentLang = "pt";
+let currentMode = "short";
+let saveTimer = null;
+
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => Array.from(document.querySelectorAll(s));
+
+function showError(msg){
+  const box = $("#errorBox");
+  box.style.display = "block";
+  box.textContent = msg;
+}
+function clearError(){
+  const box = $("#errorBox");
+  box.style.display = "none";
+  box.textContent = "";
+}
+
+function keyFor(mode){
+  // por modo, independente do idioma (para não “sumir” quando mudas de língua)
+  return `introspeccao_answers_${mode}`;
+}
+
+function canLocalStorage(){
+  try{
+    const k="__iq_test__";
+    localStorage.setItem(k,"1");
+    localStorage.removeItem(k);
+    return true;
+  }catch(e){
+    return false;
+  }
+}
+
+function loadAnswers(mode){
+  try{
+    return JSON.parse(localStorage.getItem(keyFor(mode)) || "{}");
+  }catch(e){
+    return {};
+  }
+}
+function saveAnswers(mode, answers){
+  localStorage.setItem(keyFor(mode), JSON.stringify(answers));
+}
+
+function collectAnswers(){
+  const data = {};
+  $$("#quizGrid [data-qid]").forEach(block => {
+    const qid = block.getAttribute("data-qid");
+    const input = block.querySelector("textarea, input");
+    data[qid] = input ? input.value : "";
+  });
+  return data;
+}
+
+function applyAnswers(answers){
+  $$("#quizGrid [data-qid]").forEach(block => {
+    const qid = block.getAttribute("data-qid");
+    const input = block.querySelector("textarea, input");
+    if(input) input.value = answers[qid] ?? "";
+  });
+}
+
+function setSaveState(ok){
+  const t = UI[currentLang];
+  $("#saveState").textContent = `${t.savePrefix} ${ok ? t.saveOk : t.saveErr}`;
+}
+
+/* ===========================
+   Render / idioma / modo
+   =========================== */
+function setLang(lang){
+  currentLang = lang;
+  const t = UI[currentLang];
+
+  document.documentElement.lang = (lang === "pt") ? "pt-PT" : lang;
+
+  $$(".langBtn").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === lang)));
+
+  $("#appTitle").textContent = t.appTitle;
+  $("#appSubtitle").textContent = t.appSubtitle;
+  $("#btnExport").textContent = t.exportTxt;
+  $("#btnClear").textContent = t.clear;
+  $("#footerNote").textContent = t.footer;
+
+  render(currentMode);
+}
+
+function setMode(mode){
+  currentMode = mode;
+  render(mode);
+}
+
+function render(mode){
+  clearError();
+
+  const t = UI[currentLang];
+  const grid = $("#quizGrid");
+  grid.innerHTML = "";
+
+  $("#btnShort").classList.toggle("active", mode === "short");
+  $("#btnLong").classList.toggle("active", mode === "long");
+
+  $("#pageTitle").textContent = mode === "short" ? t.pageTitleShort : t.pageTitleLong;
+  $("#pageDesc").textContent = t.pageDesc;
+
+  const sections = SECTIONS[currentLang]?.[mode];
+  if(!sections){
+    showError("Erro: questionário não encontrado para este idioma/modo.");
+    return;
+  }
+
+  sections.forEach((sec, idx) => {
+    const section = document.createElement("section");
+    section.className = "section";
+    if(mode === "long" && (idx === 0 || idx === sections.length - 1)) section.classList.add("full");
+
+    const h3 = document.createElement("h3");
+    h3.textContent = sec.title;
+    section.appendChild(h3);
+
+    if(sec.desc){
+      const desc = document.createElement("p");
+      desc.className = "desc";
+      desc.textContent = sec.desc;
+      section.appendChild(desc);
+    }
+
+    sec.qs.forEach(q => {
+      const block = document.createElement("div");
+      block.className = "q";
+      block.setAttribute("data-qid", q.id);
+
+      const label = document.createElement("label");
+      label.setAttribute("for", q.id);
+      label.textContent = q.label;
+
+      let input;
+      if(q.type === "textarea"){
+        input = document.createElement("textarea");
+      }else{
+        input = document.createElement("input");
+        input.type = q.type || "text";
+        if(q.type === "number"){
+          if(q.min != null) input.min = q.min;
+          if(q.max != null) input.max = q.max;
+          if(q.step != null) input.step = q.step;
+        }
+      }
+      input.id = q.id;
+      input.autocomplete = "off";
+
+      input.addEventListener("input", () => {
+        if(saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(() => {
+          try{
+            saveAnswers(currentMode, collectAnswers());
+            setSaveState(true);
+          }catch(e){
+            console.error(e);
+            setSaveState(false);
+          }
+        }, 180);
+      });
+
+      block.appendChild(label);
+      block.appendChild(input);
+      section.appendChild(block);
+    });
+
+    grid.appendChild(section);
+  });
+
+  applyAnswers(loadAnswers(mode));
+  setSaveState(canLocalStorage());
+}
+
+/* ===========================
+   Export / limpar
+   =========================== */
+function exportTxt(mode){
+  const t = UI[currentLang];
+  const answers = loadAnswers(mode);
+  const sections = SECTIONS[currentLang][mode];
+
+  let out = `${t.appTitle}\n${mode.toUpperCase()}\n\n`;
+  sections.forEach(sec => {
+    out += `== ${sec.title} ==\n`;
+    if(sec.desc) out += `${sec.desc}\n`;
+    out += "\n";
+    sec.qs.forEach(q => {
+      const val = (answers[q.id] ?? "").trim();
+      out += `- ${q.label}\n${val || "(sem resposta)"}\n\n`;
+    });
+    out += "\n";
+  });
+
+  const blob = new Blob([out], { type: "text/plain;charset=utf-8" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = t.exportedName(mode);
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 400);
+}
+
+/* ===========================
+   Events + init
+   =========================== */
+$("#btnShort").addEventListener("click", () => setMode("short"));
+$("#btnLong").addEventListener("click", () => setMode("long"));
+
+$("#btnExport").addEventListener("click", () => exportTxt(currentMode));
+
+$("#btnClear").addEventListener("click", () => {
+  const t = UI[currentLang];
+  if(confirm(t.confirmClear)){
+    localStorage.removeItem(keyFor(currentMode));
+    render(currentMode);
+  }
+});
+
+$$(".langBtn").forEach(b => {
+  b.addEventListener("click", () => setLang(b.dataset.lang));
+});
+
+/* Init */
+setLang("pt");
+setMode("short");
+</script>
+</body>
+</html>
